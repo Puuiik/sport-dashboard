@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080a0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sport">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Sport Dashboard</title>
+</head>
+<body>
+  <div class="ambient a1"></div><div class="ambient a2"></div>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <div class="kicker" id="greeting">Bonjour</div>
+        <h1>Sport Dashboard</h1>
+      </div>
+      <button class="avatar" id="installBtn" aria-label="Installer l'application">＋</button>
+    </header>
+
+    <section class="view active" data-view="today">
+      <article class="hero card">
+        <div class="hero-copy">
+          <span class="eyebrow" id="dateLabel"></span>
+          <h2>Une journée simple,<br>sans surcharge mentale.</h2>
+          <p>Nutrition, entraînement et récupération réunis dans une seule vue.</p>
+        </div>
+        <div class="rings" aria-label="Progression quotidienne">
+          <div class="ring outer" id="mealRing"></div>
+          <div class="ring middle" id="waterRing"></div>
+          <div class="ring inner" id="trainingRing"></div>
+          <div class="ring-center"><strong id="score">0%</strong><small>journée</small></div>
+        </div>
+      </article>
+
+      <section class="metrics">
+        <article class="metric card"><span>Repas</span><strong id="mealMetric">0/4</strong><small>validés</small></article>
+        <article class="metric card"><span>Eau</span><strong id="waterMetric">0,0 L</strong><small>objectif 3 L</small></article>
+        <article class="metric card"><span>Entraînement</span><strong id="workoutMetric">À faire</strong><small id="todayWorkout">—</small></article>
+        <article class="metric card"><span>Sommeil</span><strong id="sleepMetric">—</strong><small>cette nuit</small></article>
+      </section>
+
+      <div class="section-head"><div><span class="eyebrow">AUJOURD'HUI</span><h2>Checklist</h2></div><button class="text-btn" id="resetToday">Réinitialiser</button></div>
+      <section id="todayChecklist" class="stack"></section>
+
+      <article class="card hydration">
+        <div><span class="eyebrow">HYDRATATION</span><h3><span id="waterValue">0,0</span> / 3,0 L</h3></div>
+        <div class="water-controls">
+          <button data-water="-0.25">−</button><button data-water="0.25">+ 250 ml</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="view" data-view="nutrition">
+      <div class="page-title"><span class="eyebrow">NUTRITION</span><h2>Plan alimentaire</h2><p>Quatre repas simples, économiques et adaptés à tes entraînements.</p></div>
+      <section id="mealCards" class="stack"></section>
+      <article class="card summary-grid">
+        <div><span>Énergie</span><strong>≈ 2 600 kcal</strong></div>
+        <div><span>Protéines</span><strong>≈ 174 g</strong></div>
+        <div><span>Glucides</span><strong>≈ 260 g</strong></div>
+        <div><span>Lipides</span><strong>≈ 70 g</strong></div>
+      </article>
+    </section>
+
+    <section class="view" data-view="batch">
+      <div class="page-title"><span class="eyebrow">DIMANCHE</span><h2>Batch cooking</h2><p>Prépare les repas de la semaine dans l’ordre, puis répartis les portions.</p></div>
+      <article class="card batch-progress"><div><span>Progression</span><strong id="batchPercent">0%</strong></div><div class="bar"><i id="batchBar"></i></div></article>
+      <section id="batchSteps" class="stack"></section>
+      <article class="card portions">
+        <div class="section-head compact"><div><span class="eyebrow">PORTIONS</span><h3>Boîtes à préparer</h3></div></div>
+        <div class="portion-box lunch"><b>Midi ×7</b><span>290 g riz cuit</span><span>180 g poulet</span><span>200 g légumes</span></div>
+        <div class="portion-box dinner"><b>Soir ×7</b><span>180 g steak 5 %</span><span>200 g lentilles cuites</span><span>200 g légumes</span></div>
+        <p class="note">Le fromage blanc est ajouté au moment du repas. Garde 3 à 4 jours au réfrigérateur et congèle le reste.</p>
+      </article>
+    </section>
+
+    <section class="view" data-view="training">
+      <div class="page-title"><span class="eyebrow">SEMAINE</span><h2>Entraînement</h2><p>Upper/Lower ×2 et course à pied ×3.</p></div>
+      <section id="trainingWeek" class="week"></section>
+      <article class="card connectors">
+        <h3>Connecteurs</h3>
+        <div class="connector"><div><b>Hevy</b><small>Import manuel CSV prévu</small></div><span>À configurer</span></div>
+        <div class="connector"><div><b>Google Sheets</b><small>Synchronisation via script/API</small></div><span>À configurer</span></div>
+        <div class="connector"><div><b>Apple Santé</b><small>Import manuel ou raccourci iOS</small></div><span>À configurer</span></div>
+      </article>
+    </section>
+
+    <section class="view" data-view="more">
+      <div class="page-title"><span class="eyebrow">OUTILS</span><h2>Suivi et données</h2></div>
+      <article class="card form-card">
+        <h3>Santé du jour</h3>
+        <div class="form-grid">
+          <label>Sommeil (heures)<input id="sleepInput" type="number" inputmode="decimal" min="0" max="15" step="0.1" placeholder="7.5"></label>
+          <label>FC au repos<input id="rhrInput" type="number" inputmode="numeric" placeholder="72"></label>
+          <label>VO₂max<input id="vo2Input" type="number" inputmode="decimal" step="0.1" placeholder="30.1"></label>
+          <label>Énergie / 10<input id="energyInput" type="number" inputmode="numeric" min="1" max="10" placeholder="7"></label>
+        </div>
+        <button class="primary" id="saveHealth">Enregistrer</button>
+      </article>
+      <article class="card form-card">
+        <h3>Journal</h3>
+        <textarea id="journal" placeholder="Énergie, faim, séance, douleur, récupération…"></textarea>
+        <button class="primary" id="saveJournal">Enregistrer la note</button>
+      </article>
+      <article class="card form-card">
+        <h3>Données</h3>
+        <p class="muted">Sauvegarde ou transfère tes données vers un autre appareil.</p>
+        <div class="button-row">
+          <button class="secondary" id="exportBtn">Exporter</button>
+          <label class="secondary file-btn">Importer<input id="importInput" type="file" accept="application/json"></label>
+          <button class="danger" id="clearBtn">Effacer</button>
+        </div>
+      </article>
+      <article class="card install-help">
+        <h3>Installation sur iPhone</h3>
+        <p>Une fois l’application publiée en HTTPS : ouvre-la dans Safari, touche <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>.</p>
+      </article>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Navigation">
+    <button class="active" data-target="today"><span>◉</span><small>Aujourd’hui</small></button>
+    <button data-target="nutrition"><span>◔</span><small>Repas</small></button>
+    <button data-target="batch"><span>▣</span><small>Batch</small></button>
+    <button data-target="training"><span>⌁</span><small>Sport</small></button>
+    <button data-target="more"><span>•••</span><small>Plus</small></button>
+  </nav>
+  <div id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
