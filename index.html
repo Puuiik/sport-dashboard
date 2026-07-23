@@ -17,13 +17,14 @@
   <main class="shell">
     <header class="topbar">
       <div>
-        <div class="kicker" id="greeting">Bonjour</div>
-        <h1>Sport Dashboard</h1>
+        <div class="kicker" id="greeting">SPORT DASHBOARD</div>
+        <h1>Bonjour Allan,</h1>
+        <div class="live-time" id="liveTime">--:--</div>
       </div>
-      <button class="avatar" id="installBtn" aria-label="Installer l'application">＋</button>
+      <div class="header-actions"><button class="weather-chip" id="weatherBtn"><span id="weatherIcon">⌁</span><strong id="weatherTemp">--°</strong><small id="weatherLabel">Météo</small></button><button class="avatar" id="installBtn" aria-label="Installer l'application">＋</button></div>
     </header>
 
-    <section class="view active" data-view="today">
+    <section class="view active" data-view="today"><div class="day-nav card"><button id="prevDay">‹</button><button class="day-current" id="dayPicker"><strong id="selectedDayLabel">Aujourd’hui</strong><small id="selectedDateLabel"></small></button><button id="nextDay">›</button><button class="today-shortcut" id="goToday">Aujourd’hui</button></div>
       <article class="hero card">
         <div class="hero-copy">
           <span class="eyebrow" id="dateLabel"></span>
@@ -90,7 +91,7 @@
       </article>
     </section>
 
-    <section class="view" data-view="more">
+<section class="view" data-view="shopping"><div class="page-title"><span class="eyebrow">COURSES</span><h2>Liste de courses</h2><p>Une liste interactive et modifiable.</p></div><article class="card shopping-add"><input id="newShoppingItem" placeholder="Ajouter un produit"><button class="primary compact-btn" id="addShoppingItem">Ajouter</button></article><div class="shopping-toolbar"><span id="shoppingProgress"></span><button class="text-btn" id="resetShopping">Tout décocher</button></div><section id="shoppingList" class="stack"></section></section><section class="view" data-view="stats"><div class="page-title"><span class="eyebrow">PROGRESSION</span><h2>Graphiques et statistiques</h2><p>Calculés à partir de ton historique quotidien.</p></div><section class="metrics stats-metrics"><article class="metric card"><span>Repas</span><strong id="statMeals">0%</strong><small>7 jours</small></article><article class="metric card"><span>Hydratation</span><strong id="statWater">0%</strong><small>7 jours</small></article><article class="metric card"><span>Séances</span><strong id="statWorkouts">0</strong><small>7 jours</small></article><article class="metric card"><span>Jours suivis</span><strong id="statTracked">0</strong><small>total</small></article></section><article class="card chart-card"><h3>Adhérence quotidienne</h3><div id="adherenceChart" class="bar-chart"></div></article><article class="card chart-card"><h3>VO₂max</h3><div id="vo2Chart" class="line-chart"></div></article><article class="card chart-card"><h3>Sommeil</h3><div id="sleepChart" class="bar-chart"></div></article></section><section class="view" data-view="more">
       <div class="page-title"><span class="eyebrow">OUTILS</span><h2>Suivi et données</h2></div>
       <article class="card form-card">
         <h3>Santé du jour</h3>
@@ -123,13 +124,7 @@
     </section>
   </main>
 
-  <nav class="tabbar" aria-label="Navigation">
-    <button class="active" data-target="today"><span>◉</span><small>Aujourd’hui</small></button>
-    <button data-target="nutrition"><span>◔</span><small>Repas</small></button>
-    <button data-target="batch"><span>▣</span><small>Batch</small></button>
-    <button data-target="training"><span>⌁</span><small>Sport</small></button>
-    <button data-target="more"><span>•••</span><small>Plus</small></button>
-  </nav>
+  <nav class="tabbar" aria-label="Navigation"><button class="active" data-target="today"><span>◉</span><small>Jour</small></button><button data-target="nutrition"><span>◔</span><small>Repas</small></button><button data-target="batch"><span>▣</span><small>Batch</small></button><button data-target="training"><span>⌁</span><small>Sport</small></button><button data-target="shopping"><span>☑</span><small>Courses</small></button><button data-target="stats"><span>⌁</span><small>Stats</small></button><button data-target="more"><span>•••</span><small>Plus</small></button></nav>
   <div id="toast" role="status"></div>
   <script src="app.js"></script>
 </body>

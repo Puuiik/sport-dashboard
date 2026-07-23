@@ -1,101 +1,29 @@
-
-const STORAGE='sportDashboardPremiumV1';
-const defaults={
- meals:[false,false,false,false], water:0, workoutDone:false, batch:Array(10).fill(false),
- health:{sleep:'',rhr:'',vo2:'',energy:''}, journal:''
-};
-let state=load();
-function load(){try{return Object.assign({},defaults,JSON.parse(localStorage.getItem(STORAGE)||'{}'))}catch{return structuredClone(defaults)}}
-function save(){localStorage.setItem(STORAGE,JSON.stringify(state));render();}
-
-const meals=[
- {icon:'🌅',name:'Petit-déjeuner',title:'Œufs, avoine et banane',time:'Vers 5 h 45',kcal:'≈ 560 kcal',accent:'var(--pink)',items:[['Œufs','3'],['Flocons d’avoine','80 g'],['Banane','1'],['Cuisson','Eau']],m:['30 g','64 g','20 g']},
- {icon:'🍚',name:'Déjeuner',title:'Riz, poulet et légumes',time:'Vers 13 h',kcal:'≈ 790 kcal',accent:'var(--green)',items:[['Riz basmati','290 g cuit'],['Poulet','180 g'],['Légumes','200 g'],["Huile d’olive",'10 g']],m:['54 g','86 g','18 g']},
- {icon:'🍞',name:'Avant sport',title:'Pain, yaourt et banane',time:'1 h 30 à 2 h avant',kcal:'≈ 550 kcal',accent:'var(--cyan)',items:[['Pain complet','3 tranches'],['Beurre de cacahuète','20 g'],['Yaourt grec 0 %','200 g'],['Banane','1']],m:['30 g','80 g','12 g']},
- {icon:'🌙',name:'Dîner',title:'Steak, lentilles et légumes',time:'Après entraînement',kcal:'≈ 700 kcal',accent:'var(--orange)',items:[['Steak haché 5 %','180 g'],['Lentilles','200 g cuites'],['Légumes','200 g'],['Fromage blanc 0 %','150 g']],m:['60 g','30 g','20 g']}
-];
-const schedule=[
- ['Lundi','Upper A','Musculation'],['Mardi','Footing facile','Running'],['Mercredi','Lower A','Musculation'],
- ['Jeudi','Run qualité progressif','Running'],['Vendredi','Upper B','Musculation'],['Samedi','Lower B','Musculation'],['Dimanche','Sortie facile','Running']
-];
-const batch=[
- ['Préparer le matériel','Sortir 14 boîtes, la balance, les casseroles et les étiquettes.'],
- ['Lancer le riz','Cuire 700 g de riz cru pour obtenir environ 2 kg de riz cuit.'],
- ['Cuire le poulet','Préparer environ 1,26 kg et répartir 7 portions de 180 g.'],
- ['Préparer les légumes','Cuire environ 2,8 kg pour les repas du midi et du soir.'],
- ['Préparer les lentilles','Prévoir 1,4 kg de lentilles déjà cuites.'],
- ['Cuire les steaks','Préparer 7 portions de 180 g, ou les cuire au fil de la semaine.'],
- ['Monter les boîtes du midi','290 g de riz cuit + 180 g de poulet + 200 g de légumes.'],
- ['Monter les boîtes du soir','180 g de steak + 200 g de lentilles + 200 g de légumes.'],
- ['Réfrigérer et congeler','Garder 3 à 4 jours au frais et congeler les portions suivantes.'],
- ['Nettoyer et vérifier','Étiqueter les boîtes et noter les portions disponibles.']
-];
-
-function workoutToday(){
- const idx=(new Date().getDay()+6)%7; return schedule[idx][1];
-}
-function render(){
- document.getElementById('dateLabel').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
- document.getElementById('todayWorkout').textContent=workoutToday();
- document.getElementById('workoutMetric').textContent=state.workoutDone?'Terminé':'À faire';
- const done=state.meals.filter(Boolean).length;
- document.getElementById('mealMetric').textContent=`${done}/4`;
- document.getElementById('waterMetric').textContent=state.water.toFixed(2).replace('.',',')+' L';
- document.getElementById('waterValue').textContent=state.water.toFixed(2).replace('.',',');
- document.getElementById('sleepMetric').textContent=state.health.sleep?state.health.sleep.replace('.',',')+' h':'—';
- const mp=done/4*100, wp=Math.min(state.water/3*100,100), tp=state.workoutDone?100:0;
- document.getElementById('mealRing').style.setProperty('--p',mp);
- document.getElementById('waterRing').style.setProperty('--p',wp);
- document.getElementById('trainingRing').style.setProperty('--p',tp);
- document.getElementById('score').textContent=Math.round((mp+wp+tp)/3)+'%';
-
- const checklist=[
-   ...meals.map((m,i)=>({label:m.name,sub:m.title,checked:state.meals[i],type:'meal',i})),
-   {label:'Entraînement',sub:workoutToday(),checked:state.workoutDone,type:'workout'}
- ];
- document.getElementById('todayChecklist').innerHTML=checklist.map(x=>`
- <label class="card check-card ${x.checked?'done':''}"><input type="checkbox" ${x.checked?'checked':''} data-kind="${x.type}" data-i="${x.i??''}">
- <span><b>${x.label}</b><small>${x.sub}</small></span></label>`).join('');
-
- document.getElementById('mealCards').innerHTML=meals.map((m,i)=>`
- <article class="card meal-card" style="--accent:${m.accent}">
-  <div class="meal-top"><div><span class="eyebrow">${m.icon} ${m.name.toUpperCase()}</span><h3>${m.title}</h3><div class="meal-time">${m.time}</div></div><div class="meal-kcal">${m.kcal}</div></div>
-  <div class="ingredients">${m.items.map(v=>`<div class="ingredient"><span>${v[0]}</span><span>${v[1]}</span></div>`).join('')}</div>
-  <div class="macro-row"><div class="macro"><b>${m.m[0]}</b><small>Protéines</small></div><div class="macro"><b>${m.m[1]}</b><small>Glucides</small></div><div class="macro"><b>${m.m[2]}</b><small>Lipides</small></div></div>
- </article>`).join('');
-
- document.getElementById('batchSteps').innerHTML=batch.map((b,i)=>`
- <article class="card batch-step"><header><span class="step-number">${i+1}</span><div><h3>${b[0]}</h3></div></header>
- <label class="check-card ${state.batch[i]?'done':''}" style="padding:0;background:none;border:0;box-shadow:none"><input type="checkbox" data-batch="${i}" ${state.batch[i]?'checked':''}><span><small>${b[1]}</small></span></label></article>`).join('');
- const bd=state.batch.filter(Boolean).length, bp=Math.round(bd/state.batch.length*100);
- document.getElementById('batchPercent').textContent=bp+'%';document.getElementById('batchBar').style.width=bp+'%';
-
- document.getElementById('trainingWeek').innerHTML=schedule.map((d,i)=>`<article class="card day-card"><div><b>${d[0]}</b><small>Jour ${i+1}</small></div><div><b>${d[1]}</b><small>${d[2]}</small></div><span class="sport-pill ${d[2]==='Running'?'run':''}">${d[2]}</span></article>`).join('');
- document.getElementById('sleepInput').value=state.health.sleep||'';document.getElementById('rhrInput').value=state.health.rhr||'';document.getElementById('vo2Input').value=state.health.vo2||'';document.getElementById('energyInput').value=state.health.energy||'';document.getElementById('journal').value=state.journal||'';
- bindDynamic();
-}
-function bindDynamic(){
- document.querySelectorAll('[data-kind]').forEach(el=>el.onchange=()=>{
-  if(el.dataset.kind==='meal')state.meals[+el.dataset.i]=el.checked;else state.workoutDone=el.checked;save();
- });
- document.querySelectorAll('[data-batch]').forEach(el=>el.onchange=()=>{state.batch[+el.dataset.batch]=el.checked;save()});
-}
-document.querySelectorAll('.tabbar button').forEach(btn=>btn.onclick=()=>{
- document.querySelectorAll('.tabbar button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
- document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.dataset.view===btn.dataset.target));scrollTo({top:0,behavior:'smooth'});
-});
-document.querySelectorAll('[data-water]').forEach(b=>b.onclick=()=>{state.water=Math.max(0,Math.min(5,state.water+parseFloat(b.dataset.water)));save()});
-document.getElementById('resetToday').onclick=()=>{state.meals=[false,false,false,false];state.water=0;state.workoutDone=false;save();toast('Journée réinitialisée')};
-document.getElementById('saveHealth').onclick=()=>{state.health={sleep:sleepInput.value,rhr:rhrInput.value,vo2:vo2Input.value,energy:energyInput.value};save();toast('Santé enregistrée')};
-document.getElementById('saveJournal').onclick=()=>{state.journal=journal.value;save();toast('Note enregistrée')};
-document.getElementById('exportBtn').onclick=()=>{
- const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sport-dashboard-data.json';a.click();URL.revokeObjectURL(a.href);
-};
-document.getElementById('importInput').onchange=async e=>{try{state=Object.assign({},defaults,JSON.parse(await e.target.files[0].text()));save();toast('Données importées')}catch{toast('Fichier invalide')}};
-document.getElementById('clearBtn').onclick=()=>{if(confirm('Effacer toutes les données locales ?')){state=structuredClone(defaults);save();toast('Données effacées')}};
-let deferredPrompt=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
-document.getElementById('installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null}else toast('Sur iPhone : Partager → Sur l’écran d’accueil')};
-function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
-render();
+const KEY='sportDashboardV2',OLD='sportDashboardPremiumV1';
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,today=()=>key(new Date()),from=k=>{let[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)},shift=(k,n)=>{let d=from(k);d.setDate(d.getDate()+n);return key(d)};
+const blank=()=>({meals:[false,false,false,false],water:0,workout:false,health:{sleep:'',rhr:'',vo2:'',energy:''},journal:''});
+const baseShop=['Œufs — 21','Flocons d’avoine — 560 g','Bananes — 14','Poulet — 1,26 kg','Riz basmati — 700 g cru','Légumes — 2,8 kg','Huile d’olive — 70 g','Pain complet — 21 tranches','Beurre de cacahuète — 140 g','Yaourt grec 0 % — 1,4 kg','Steak haché 5 % — 1,26 kg','Lentilles cuites — 1,4 kg','Fromage blanc 0 % — 1,05 kg'].map((name,i)=>({id:i,name,done:false}));
+const defaults={selected:today(),days:{},batch:Array(10).fill(false),shopping:baseShop,weather:null};
+function load(){try{let v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)return Object.assign({},defaults,v);let o=JSON.parse(localStorage.getItem(OLD)||'null');if(o){let s=structuredClone(defaults);s.days[today()]={meals:o.meals||[false,false,false,false],water:o.water||0,workout:o.workoutDone||false,health:o.health||{},journal:o.journal||''};s.batch=o.batch||s.batch;return s}}catch{}return structuredClone(defaults)}
+let state=load(); const day=()=>state.days[state.selected]||(state.days[state.selected]=blank()); const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render()};
+const meals=[['🌅','Petit-déjeuner','Œufs, avoine et banane'],['🍚','Déjeuner','Riz, poulet et légumes'],['🍞','Avant sport','Pain, yaourt et banane'],['🌙','Dîner','Steak, lentilles et légumes']];
+const week=[['Lundi','Upper A','Musculation'],['Mardi','Footing facile','Running'],['Mercredi','Lower A','Musculation'],['Jeudi','Run qualité progressif','Running'],['Vendredi','Upper B','Musculation'],['Samedi','Lower B','Musculation'],['Dimanche','Sortie facile','Running']];
+const workout=k=>week[(from(k).getDay()+6)%7][1];
+const weatherIcon=c=>c===0?'☀️':c<=3?'⛅':c<=48?'🌫️':c<=67?'🌧️':c<=82?'🌦️':'⛈️';
+async function weather(force=false){if(!force&&state.weather&&Date.now()-state.weather.t<1800000)return drawWeather();let pos={latitude:4.9224,longitude:-52.3135,name:'Cayenne'};const run=async p=>{let u=`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,weather_code&timezone=auto`,j=await(await fetch(u)).json();state.weather={temp:Math.round(j.current.temperature_2m),code:j.current.weather_code,name:p.name,t:Date.now()};localStorage.setItem(KEY,JSON.stringify(state));drawWeather()};if(navigator.geolocation)navigator.geolocation.getCurrentPosition(x=>run({...x.coords,name:'Local'}).catch(()=>run(pos)),()=>run(pos),{timeout:5000,maximumAge:3600000});else run(pos)}
+function drawWeather(){if(!state.weather)return;weatherIconEl.textContent=weatherIcon(state.weather.code);weatherTemp.textContent=state.weather.temp+'°';weatherLabel.textContent=state.weather.name}
+function render(){let d=day(),dt=from(state.selected),isToday=state.selected===today(),done=d.meals.filter(Boolean).length,mp=done*25,wp=Math.min(100,d.water/3*100),tp=d.workout?100:0;
+ dateLabel.textContent=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();selectedDayLabel.textContent=isToday?'Aujourd’hui':dt.toLocaleDateString('fr-FR',{weekday:'long'});selectedDateLabel.textContent=dt.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});nextDay.disabled=isToday;nextDay.style.opacity=isToday?.3:1;goToday.hidden=isToday;
+ todayWorkout.textContent=workout(state.selected);workoutMetric.textContent=d.workout?'Terminé':'À faire';mealMetric.textContent=`${done}/4`;waterMetric.textContent=d.water.toFixed(2).replace('.',',')+' L';waterValue.textContent=d.water.toFixed(2).replace('.',',');sleepMetric.textContent=d.health.sleep?String(d.health.sleep).replace('.',',')+' h':'—';mealRing.style.setProperty('--p',mp);waterRing.style.setProperty('--p',wp);trainingRing.style.setProperty('--p',tp);score.textContent=Math.round((mp+wp+tp)/3)+'%';
+ todayChecklist.innerHTML=[...meals.map((m,i)=>({l:m[1],s:m[2],c:d.meals[i],t:'meal',i})),{l:'Entraînement',s:workout(state.selected),c:d.workout,t:'workout'}].map(x=>`<label class="card check-card ${x.c?'done':''}"><input type="checkbox" ${x.c?'checked':''} data-kind="${x.t}" data-i="${x.i??''}"><span><b>${x.l}</b><small>${x.s}</small></span></label>`).join('');
+ sleepInput.value=d.health.sleep||'';rhrInput.value=d.health.rhr||'';vo2Input.value=d.health.vo2||'';energyInput.value=d.health.energy||'';journal.value=d.journal||'';renderShop();renderStats();bind();drawWeather()}
+function bind(){document.querySelectorAll('[data-kind]').forEach(e=>e.onchange=()=>{let d=day();e.dataset.kind==='meal'?d.meals[+e.dataset.i]=e.checked:d.workout=e.checked;save()});document.querySelectorAll('[data-shop]').forEach(e=>e.onchange=()=>{state.shopping[+e.dataset.shop].done=e.checked;save()});document.querySelectorAll('[data-del]').forEach(e=>e.onclick=()=>{state.shopping.splice(+e.dataset.del,1);save()})}
+function renderShop(){shoppingList.innerHTML=state.shopping.map((x,i)=>`<article class="card shopping-card ${x.done?'done':''}"><input type="checkbox" data-shop="${i}" ${x.done?'checked':''}><b>${x.name.replaceAll('&','&amp;').replaceAll('<','&lt;')}</b><button data-del="${i}">×</button></article>`).join('');shoppingProgress.textContent=`${state.shopping.filter(x=>x.done).length} / ${state.shopping.length} acheté`}
+const last7=()=>Array.from({length:7},(_,i)=>shift(today(),i-6)); const adherence=d=>d?Math.round(((d.meals.filter(Boolean).length/4)+Math.min(d.water/3,1)+(d.workout?1:0))/3*100):0;
+function bars(el,vals,max=100,suffix='%'){el.innerHTML=vals.map(v=>`<div class="bar-col"><span>${v.v}${suffix}</span><div class="bar-track"><i style="height:${Math.max(2,v.v/max*100)}%"></i></div><small>${v.l}</small></div>`).join('')}
+function line(el,p){if(p.length<2){el.innerHTML='<div class="empty-chart">Ajoute plusieurs valeurs de VO₂max pour afficher la tendance.</div>';return}let w=320,h=170,pad=24,min=Math.min(...p.map(x=>x.v))-.5,max=Math.max(...p.map(x=>x.v))+.5,xy=p.map((q,i)=>({x:pad+i*(w-2*pad)/(p.length-1),y:h-pad-(q.v-min)/(max-min)*(h-2*pad),...q})),path=xy.map((q,i)=>(i?'L':'M')+q.x+','+q.y).join(' ');el.innerHTML=`<svg viewBox="0 0 ${w} ${h}"><path class="chart-line" d="${path}"/>${xy.map(q=>`<circle class="chart-dot" cx="${q.x}" cy="${q.y}" r="4"/><text class="chart-text" x="${q.x}" y="165" text-anchor="middle">${q.l}</text>`).join('')}</svg>`}
+function renderStats(){let ks=last7(),ds=ks.map(k=>state.days[k]);statMeals.textContent=Math.round(ds.reduce((s,d)=>s+(d?d.meals.filter(Boolean).length/4:0),0)/7*100)+'%';statWater.textContent=Math.round(ds.reduce((s,d)=>s+(d?Math.min(d.water/3,1):0),0)/7*100)+'%';statWorkouts.textContent=ds.filter(d=>d?.workout).length;statTracked.textContent=Object.keys(state.days).length;bars(adherenceChart,ks.map((k,i)=>({l:from(k).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''),v:adherence(ds[i])})));let hp=Object.keys(state.days).sort().filter(k=>state.days[k].health?.vo2).slice(-10).map(k=>({l:from(k).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}),v:+state.days[k].health.vo2}));line(vo2Chart,hp);bars(sleepChart,ks.map(k=>({l:from(k).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''),v:+(state.days[k]?.health?.sleep||0)})),10,' h')}
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabbar button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.dataset.view===b.dataset.target));scrollTo({top:0,behavior:'smooth'})});
+document.querySelectorAll('[data-water]').forEach(b=>b.onclick=()=>{let d=day();d.water=Math.max(0,Math.min(5,d.water+parseFloat(b.dataset.water)));save()});prevDay.onclick=()=>{state.selected=shift(state.selected,-1);save()};nextDay.onclick=()=>{if(state.selected<today()){state.selected=shift(state.selected,1);save()}};goToday.onclick=()=>{state.selected=today();save()};dayPicker.onclick=()=>{let v=prompt('Date au format AAAA-MM-JJ',state.selected);if(/^\d{4}-\d{2}-\d{2}$/.test(v||'')&&v<=today()){state.selected=v;save()}};resetToday.onclick=()=>{state.days[state.selected]=blank();save()};saveHealth.onclick=()=>{day().health={sleep:sleepInput.value,rhr:rhrInput.value,vo2:vo2Input.value,energy:energyInput.value};save();toast('Santé enregistrée')};saveJournal.onclick=()=>{day().journal=journal.value;save();toast('Note enregistrée')};addShoppingItem.onclick=()=>{let n=newShoppingItem.value.trim();if(n){state.shopping.push({id:Date.now(),name:n,done:false});newShoppingItem.value='';save()}};resetShopping.onclick=()=>{state.shopping.forEach(x=>x.done=false);save()};weatherBtn.onclick=()=>weather(true);
+exportBtn.onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='sport-dashboard-v2.json';a.click()};importInput.onchange=async e=>{try{state=Object.assign({},defaults,JSON.parse(await e.target.files[0].text()));save()}catch{toast('Fichier invalide')}};clearBtn.onclick=()=>{if(confirm('Effacer toutes les données ?')){state=structuredClone(defaults);save()}};
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
+let weatherIconEl=document.getElementById('weatherIcon');setInterval(()=>liveTime.textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),1000);if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');render();weather();
