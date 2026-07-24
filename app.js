@@ -7,6 +7,38 @@ function load(){try{let v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)ret
 let state=load(); const day=()=>state.days[state.selected]||(state.days[state.selected]=blank()); const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render()};
 const meals=[['🌅','Petit-déjeuner','Œufs, avoine et banane'],['🍚','Déjeuner','Riz, poulet et légumes'],['🍞','Avant sport','Pain, yaourt et banane'],['🌙','Dîner','Steak, lentilles et légumes']];
 const week=[['Lundi','Upper A','Musculation'],['Mardi','Footing facile','Running'],['Mercredi','Lower A','Musculation'],['Jeudi','Run qualité progressif','Running'],['Vendredi','Upper B','Musculation'],['Samedi','Lower B','Musculation'],['Dimanche','Sortie facile','Running']];
+
+const mealDetails=[
+ {icon:'🌅',name:'Petit-déjeuner',title:'Œufs, avoine et banane',time:'Vers 5 h 45',kcal:'≈ 560 kcal',accent:'var(--pink)',items:[['Œufs','3'],['Flocons d’avoine','80 g'],['Banane','1'],['Cuisson','Eau']],macros:['30 g','64 g','20 g']},
+ {icon:'🍚',name:'Déjeuner',title:'Riz, poulet et légumes',time:'Vers 13 h',kcal:'≈ 790 kcal',accent:'var(--green)',items:[['Riz basmati','290 g cuit'],['Poulet','180 g'],['Légumes','200 g'],["Huile d’olive",'10 g']],macros:['54 g','86 g','18 g']},
+ {icon:'🍞',name:'Avant sport',title:'Pain, yaourt et banane',time:'1 h 30 à 2 h avant',kcal:'≈ 550 kcal',accent:'var(--cyan)',items:[['Pain complet','3 tranches'],['Beurre de cacahuète','20 g'],['Yaourt grec 0 %','200 g'],['Banane','1']],macros:['30 g','80 g','12 g']},
+ {icon:'🌙',name:'Dîner',title:'Steak, lentilles et légumes',time:'Après entraînement',kcal:'≈ 700 kcal',accent:'var(--orange)',items:[['Steak haché 5 %','180 g'],['Lentilles','200 g cuites'],['Légumes','200 g'],['Fromage blanc 0 %','150 g']],macros:['60 g','30 g','20 g']}
+];
+const batchDetails=[
+ ['Préparer le matériel','Sortir 14 boîtes, la balance, les casseroles et les étiquettes.'],
+ ['Lancer le riz','Cuire 700 g de riz cru pour obtenir environ 2 kg de riz cuit.'],
+ ['Cuire le poulet','Préparer environ 1,26 kg et répartir 7 portions de 180 g.'],
+ ['Préparer les légumes','Cuire environ 2,8 kg pour les repas du midi et du soir.'],
+ ['Préparer les lentilles','Prévoir 1,4 kg de lentilles déjà cuites.'],
+ ['Cuire les steaks','Préparer 7 portions de 180 g, ou les cuire au fil de la semaine.'],
+ ['Monter les boîtes du midi','290 g de riz cuit + 180 g de poulet + 200 g de légumes.'],
+ ['Monter les boîtes du soir','180 g de steak + 200 g de lentilles + 200 g de légumes.'],
+ ['Réfrigérer et congeler','Garder 3 à 4 jours au frais et congeler les portions suivantes.'],
+ ['Nettoyer et vérifier','Étiqueter les boîtes et noter les portions disponibles.']
+];
+function renderPrograms(){
+ const mealCards=document.getElementById('mealCards');
+ if(mealCards) mealCards.innerHTML=mealDetails.map(m=>`<article class="card meal-card" style="--accent:${m.accent}"><div class="meal-top"><div><span class="eyebrow">${m.icon} ${m.name.toUpperCase()}</span><h3>${m.title}</h3><div class="meal-time">${m.time}</div></div><div class="meal-kcal">${m.kcal}</div></div><div class="ingredients">${m.items.map(v=>`<div class="ingredient"><span>${v[0]}</span><span>${v[1]}</span></div>`).join('')}</div><div class="macro-row"><div class="macro"><b>${m.macros[0]}</b><small>Protéines</small></div><div class="macro"><b>${m.macros[1]}</b><small>Glucides</small></div><div class="macro"><b>${m.macros[2]}</b><small>Lipides</small></div></div></article>`).join('');
+ const batchSteps=document.getElementById('batchSteps');
+ if(batchSteps){
+   batchSteps.innerHTML=batchDetails.map((b,i)=>`<article class="card batch-step"><header><span class="step-number">${i+1}</span><div><h3>${b[0]}</h3></div></header><label class="check-card ${state.batch[i]?'done':''}" style="padding:0;background:none;border:0;box-shadow:none"><input type="checkbox" data-batch="${i}" ${state.batch[i]?'checked':''}><span><small>${b[1]}</small></span></label></article>`).join('');
+   const done=state.batch.filter(Boolean).length, pct=Math.round(done/state.batch.length*100);
+   document.getElementById('batchPercent').textContent=pct+'%';
+   document.getElementById('batchBar').style.width=pct+'%';
+ }
+ const trainingWeek=document.getElementById('trainingWeek');
+ if(trainingWeek) trainingWeek.innerHTML=week.map((d,i)=>`<article class="card day-card"><div><b>${d[0]}</b><small>Jour ${i+1}</small></div><div><b>${d[1]}</b><small>${d[2]}</small></div><span class="sport-pill ${d[2]==='Running'?'run':''}">${d[2]}</span></article>`).join('');
+}
 const workout=k=>week[(from(k).getDay()+6)%7][1];
 const weatherIcon=c=>c===0?'☀️':c<=3?'⛅':c<=48?'🌫️':c<=67?'🌧️':c<=82?'🌦️':'⛈️';
 async function weather(force=false){if(!force&&state.weather&&Date.now()-state.weather.t<1800000)return drawWeather();let pos={latitude:4.9224,longitude:-52.3135,name:'Cayenne'};const run=async p=>{let u=`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,weather_code&timezone=auto`,j=await(await fetch(u)).json();state.weather={temp:Math.round(j.current.temperature_2m),code:j.current.weather_code,name:p.name,t:Date.now()};localStorage.setItem(KEY,JSON.stringify(state));drawWeather()};if(navigator.geolocation)navigator.geolocation.getCurrentPosition(x=>run({...x.coords,name:'Local'}).catch(()=>run(pos)),()=>run(pos),{timeout:5000,maximumAge:3600000});else run(pos)}
@@ -15,8 +47,8 @@ function render(){let d=day(),dt=from(state.selected),isToday=state.selected===t
  dateLabel.textContent=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();selectedDayLabel.textContent=isToday?'Aujourd’hui':dt.toLocaleDateString('fr-FR',{weekday:'long'});selectedDateLabel.textContent=dt.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});nextDay.disabled=isToday;nextDay.style.opacity=isToday?.3:1;goToday.hidden=isToday;
  todayWorkout.textContent=workout(state.selected);workoutMetric.textContent=d.workout?'Terminé':'À faire';mealMetric.textContent=`${done}/4`;waterMetric.textContent=d.water.toFixed(2).replace('.',',')+' L';waterValue.textContent=d.water.toFixed(2).replace('.',',');sleepMetric.textContent=d.health.sleep?String(d.health.sleep).replace('.',',')+' h':'—';mealRing.style.setProperty('--p',mp);waterRing.style.setProperty('--p',wp);trainingRing.style.setProperty('--p',tp);score.textContent=Math.round((mp+wp+tp)/3)+'%';
  todayChecklist.innerHTML=[...meals.map((m,i)=>({l:m[1],s:m[2],c:d.meals[i],t:'meal',i})),{l:'Entraînement',s:workout(state.selected),c:d.workout,t:'workout'}].map(x=>`<label class="card check-card ${x.c?'done':''}"><input type="checkbox" ${x.c?'checked':''} data-kind="${x.t}" data-i="${x.i??''}"><span><b>${x.l}</b><small>${x.s}</small></span></label>`).join('');
- sleepInput.value=d.health.sleep||'';rhrInput.value=d.health.rhr||'';vo2Input.value=d.health.vo2||'';energyInput.value=d.health.energy||'';journal.value=d.journal||'';renderShop();renderStats();bind();drawWeather()}
-function bind(){document.querySelectorAll('[data-kind]').forEach(e=>e.onchange=()=>{let d=day();e.dataset.kind==='meal'?d.meals[+e.dataset.i]=e.checked:d.workout=e.checked;save()});document.querySelectorAll('[data-shop]').forEach(e=>e.onchange=()=>{state.shopping[+e.dataset.shop].done=e.checked;save()});document.querySelectorAll('[data-del]').forEach(e=>e.onclick=()=>{state.shopping.splice(+e.dataset.del,1);save()})}
+ sleepInput.value=d.health.sleep||'';rhrInput.value=d.health.rhr||'';vo2Input.value=d.health.vo2||'';energyInput.value=d.health.energy||'';journal.value=d.journal||'';renderPrograms();renderShop();renderStats();bind();drawWeather()}
+function bind(){document.querySelectorAll('[data-batch]').forEach(e=>e.onchange=()=>{state.batch[+e.dataset.batch]=e.checked;save()});document.querySelectorAll('[data-kind]').forEach(e=>e.onchange=()=>{let d=day();e.dataset.kind==='meal'?d.meals[+e.dataset.i]=e.checked:d.workout=e.checked;save()});document.querySelectorAll('[data-shop]').forEach(e=>e.onchange=()=>{state.shopping[+e.dataset.shop].done=e.checked;save()});document.querySelectorAll('[data-del]').forEach(e=>e.onclick=()=>{state.shopping.splice(+e.dataset.del,1);save()})}
 function renderShop(){shoppingList.innerHTML=state.shopping.map((x,i)=>`<article class="card shopping-card ${x.done?'done':''}"><input type="checkbox" data-shop="${i}" ${x.done?'checked':''}><b>${x.name.replaceAll('&','&amp;').replaceAll('<','&lt;')}</b><button data-del="${i}">×</button></article>`).join('');shoppingProgress.textContent=`${state.shopping.filter(x=>x.done).length} / ${state.shopping.length} acheté`}
 const last7=()=>Array.from({length:7},(_,i)=>shift(today(),i-6)); const adherence=d=>d?Math.round(((d.meals.filter(Boolean).length/4)+Math.min(d.water/3,1)+(d.workout?1:0))/3*100):0;
 function bars(el,vals,max=100,suffix='%'){el.innerHTML=vals.map(v=>`<div class="bar-col"><span>${v.v}${suffix}</span><div class="bar-track"><i style="height:${Math.max(2,v.v/max*100)}%"></i></div><small>${v.l}</small></div>`).join('')}
