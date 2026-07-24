@@ -1,6 +1,16 @@
-# Sport Dashboard V2.1
+# Sport Dashboard V3 — programme corrigé
 
-Correction : rétablissement complet du plan alimentaire, du batch cooking et du programme Upper/Lower + Running. Les fonctions météo, heure, historique, courses et statistiques sont conservées.
+Cette version reprend exactement le plan transmis dans le PDF :
+
+- Lundi : Run qualité 6×800 m
+- Mardi : Upper A
+- Mercredi : Legs A
+- Jeudi : repos
+- Vendredi : repos
+- Samedi : Upper B
+- Dimanche : Legs B + Run Zone 2
+
+Chaque séance peut être ouverte dans l’onglet Sport pour afficher les exercices, les séries et les répétitions.
 
 ## Mise à jour GitHub Pages
-Remplacez les anciens fichiers par ceux de ce dossier, puis validez avec Commit changes. Attendez une à deux minutes et rechargez la page dans Safari.
+Remplace les anciens fichiers du dépôt par le contenu de ce dossier, puis valide avec **Commit changes**. Le cache PWA passe en version 3.

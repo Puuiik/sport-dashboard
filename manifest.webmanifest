@@ -1,7 +1,7 @@
 {
-  "name": "Sport & Nutrition Dashboard",
+  "name": "Sport Dashboard Allan V3",
   "short_name": "Sport",
-  "description": "Dashboard personnel de nutrition, entraînement et batch cooking.",
+  "description": "Dashboard personnel avec plan alimentaire et programme Upper/Lower x2 + Running.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#07090d",
